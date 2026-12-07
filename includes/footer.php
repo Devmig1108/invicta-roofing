@@ -37,6 +37,7 @@
 
   <div class="container footer-bottom">
     <span>© 2026 Invicta Roofing. All rights reserved.</span>
+      <a href="<?= $basePath ?>privacy-policy/"<?= ($currentPage ?? '') === 'privacy-policy' ? ' aria-current="page"' : '' ?>>Privacy Policy</a>
     <a href="#main">Back to top</a>
   </div>
 </footer>

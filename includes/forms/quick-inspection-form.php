@@ -42,5 +42,5 @@
   <?php endif; ?>
 
   <button class="btn btn-primary btn-full" type="submit">Request My Inspection</button>
-  <p class="form-note">No spam. No pressure. Just a clear roofing recommendation.</p>
+  <p class="form-note">No spam. No pressure. Just a clear roofing recommendation. See our <a href="/privacy-policy/" style="text-decoration: underline;">Privacy Policy</a> for how we use your information.</p>
 </form>

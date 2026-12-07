@@ -70,5 +70,5 @@ $detailFormRedirectAnchor = $detailFormRedirectAnchor ?? 'detailed-inspection-fo
       data-action="home-detailed"></div>
   <?php endif; ?>
   <button class="btn btn-primary btn-full" type="submit">Schedule My Free Inspection</button>
-  <p class="form-note">By submitting, you agree to be contacted about your roof inspection request.</p>
+  <p class="form-note">By submitting, you agree to be contacted about your roof inspection request. See our <a href="/privacy-policy/" style="text-decoration: underline;">Privacy Policy</a> for how we use your information.</p>
 </form>
