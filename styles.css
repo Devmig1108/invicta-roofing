@@ -2032,6 +2032,130 @@ h3 {
   text-align: center;
 }
 
+/* Homepage awards and credentials */
+.home-awards {
+  padding-block: clamp(2.75rem, 6vw, 5.5rem);
+  background: #fff;
+  border-bottom: 1px solid rgba(49, 57, 65, 0.12);
+}
+
+.home-awards-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 4rem);
+}
+
+.home-awards-copy h2 {
+  max-width: 16ch;
+  margin-bottom: 1rem;
+  font-size: clamp(2rem, 4.2vw, 3.9rem);
+  line-height: 1;
+  text-wrap: balance;
+}
+
+.home-awards-copy p {
+  max-width: 48ch;
+  margin-bottom: 1.5rem;
+}
+
+.home-awards-button {
+  background: var(--charcoal-3);
+  color: var(--off-white);
+}
+
+.home-awards-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.home-award {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  justify-items: center;
+  align-items: start;
+  gap: 0.75rem;
+  padding: 0.625rem clamp(0.625rem, 2vw, 1.75rem);
+  color: var(--charcoal-3);
+  text-align: center;
+}
+
+.home-award + .home-award {
+  border-inline-start: 1px solid rgba(49, 57, 65, 0.18);
+}
+
+.home-award img {
+  width: 100%;
+  height: clamp(7rem, 18vw, 15rem);
+  object-fit: contain;
+}
+
+.home-award span {
+  font-size: clamp(0.8rem, 1.2vw, 1rem);
+  font-weight: 800;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.home-award:hover span {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.home-award:focus-visible,
+.home-awards-button:focus-visible {
+  outline: 2px solid var(--charcoal-3);
+  outline-offset: 4px;
+}
+
+.home-credentials {
+  padding-block: 1rem;
+  background: #fff;
+  border-bottom: 1px solid rgba(49, 57, 65, 0.12);
+}
+
+.home-credentials-logos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem clamp(1rem, 3vw, 2rem);
+  align-items: center;
+  margin-block: 0;
+  padding-inline: 0;
+  list-style: none;
+}
+
+.home-credentials-logos li {
+  display: grid;
+  justify-items: center;
+}
+
+.home-credentials-logos img {
+  width: min(100%, 8rem);
+  height: clamp(3.25rem, 6vw, 4.5rem);
+  object-fit: contain;
+}
+
+.home-credentials-logos a {
+  max-width: 100%;
+}
+
+.home-credentials-logos a:focus-visible {
+  outline: 2px solid var(--charcoal-3);
+  outline-offset: 4px;
+}
+
+@media (max-width: 900px) {
+  .home-awards-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .home-credentials-logos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 .website-verification-wrap {
   position: absolute !important;
   left: -99999px !important;

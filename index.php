@@ -130,36 +130,49 @@ include $basePath . 'includes/header.php';
   </div>
 </section>
 
-<section class="credential-band" aria-label="Invicta Roofing credentials and affiliations">
-  <div class="container credential-card reveal">
-    <div class="credential-copy">
-      <p class="eyebrow"><span>Trusted</span> credentials</p>
-      <h2>Recognized roofing standards behind every inspection.</h2>
-      <p>Invicta Roofing builds trust with manufacturer certification, industry affiliation, and a public BBB
-        business profile homeowners can review before they call.</p>
+<section class="home-awards" aria-labelledby="home-awards-title">
+  <div class="container home-awards-layout">
+    <div class="home-awards-copy">
+      <h2 id="home-awards-title">Recognized in El Paso and Across Texas</h2>
+      <p>El Paso voted Invicta Roofing <strong>Best Roofing Company</strong> in the 2026 Best of the Border awards.
+        That same year, ARCO recognized Invicta among the <strong>top 10% of roofing contractors in Texas</strong>.</p>
+      <a class="btn home-awards-button" href="/blog/">Read About Both Awards</a>
     </div>
 
-    <div class="credential-logos" aria-label="Invicta Roofing trust badges">
-      <div class="credential-logo credential-logo-gaf" aria-label="GAF Certified Plus Residential Roofing Contractor">
-        <img src="images/Certified_Plus.png" alt="GAF Certified Plus Residential Roofing Contractor" width="320"
-          height="320" />
-      </div>
+    <div class="home-awards-gallery">
+      <a class="home-award" href="/blog/best-of-the-border-2026/">
+        <img src="/images/blog/best-of-the-border-winner-2026-logo.webp" alt="" width="674" height="840"
+          loading="lazy" decoding="async" />
+        <span>Best of the Border 2026</span>
+      </a>
+      <a class="home-award" href="/blog/roofing-excellence-texas-2026/">
+        <img src="/images/blog/arco-top-rated-roofing-contractor-2026-logo.webp" alt="" width="840" height="812"
+          loading="lazy" decoding="async" />
+        <span>ARCO Roofing Excellence Award 2026</span>
+      </a>
+    </div>
+  </div>
+</section>
 
-      <div class="credential-logo credential-logo-nwir" aria-label="National Women in Roofing">
-        <img src="images/nwir.png" alt="National Women in Roofing" width="420" height="150" />
-      </div>
-
-      <a class="credential-logo credential-logo-bbb"
-        href="https://www.bbb.org/us/tx/el-paso/profile/roofing-contractors/invicta-roofing-0895-99174989/#sealclick"
-        target="_blank" rel="nofollow noopener" aria-label="Invicta Roofing BBB Business Review">
+<section class="home-credentials" aria-label="Invicta Roofing credentials and affiliations">
+  <ul class="container home-credentials-logos" role="list">
+    <li>
+      <img src="images/Certified_Plus.png" alt="GAF Certified Plus Residential Roofing Contractor" width="2887" height="2888" />
+    </li>
+    <li>
+      <img src="images/nwir.png" alt="National Women in Roofing" width="1227" height="642" />
+    </li>
+    <li>
+      <a href="https://www.bbb.org/us/tx/el-paso/profile/roofing-contractors/invicta-roofing-0895-99174989/#sealclick"
+        target="_blank" rel="nofollow noopener">
         <img src="https://seal-elpaso.bbb.org/seals/blue-seal-153-100-bluetxt-bbb-99174989.png" style="border: 0;"
           alt="Invicta Roofing BBB Business Review" width="153" height="100" />
       </a>
-      <div class="credential-logo credential-logo-gaf" aria-label="GAF Certified Plus Residential Roofing Contractor">
-        <img src="images/epcom.png" alt="GAF Certified Plus Residential Roofing Contractor" width="320" height="320" />
-      </div>
-    </div>
-  </div>
+    </li>
+    <li>
+      <img src="images/epcom.png" alt="El Paso Chamber" width="226" height="314" />
+    </li>
+  </ul>
 </section>
 
 <section class="section services" id="services">
