@@ -499,11 +499,11 @@ include $basePath . 'includes/header.php';
     </div>
 
     <div class="reviews-actions reveal">
-      <a class="btn btn-primary" href="PASTE_GOOGLE_REVIEWS_LINK_HERE" target="_blank" rel="noopener">
+      <a class="btn btn-primary" href="https://maps.app.goo.gl/V3tQ3QrjgZ21jheB9" target="_blank" rel="noopener">
         Read All Google Reviews
       </a>
 
-      <a class="btn btn-secondary reviews-leave-link" href="PASTE_GOOGLE_REVIEW_FORM_LINK_HERE" target="_blank"
+      <a class="btn btn-secondary reviews-leave-link" href="https://search.google.com/local/writereview?placeid=ChIJ49ipf4htLygRPTIUZkdBlvY" target="_blank"
         rel="noopener">
         Leave a Review
       </a>
