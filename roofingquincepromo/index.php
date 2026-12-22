@@ -194,15 +194,15 @@
               </div>
               <div class="ticket-row" role="row">
                 <span role="cell">Free roof inspection performed by Invicta</span>
-                <strong role="cell">2</strong>
+                <strong role="cell">1</strong>
               </div>
               <div class="ticket-row" role="row">
                 <span role="cell">Insurance claim filed with Invicta's assistance</span>
-                <strong role="cell">2</strong>
+                <strong role="cell">1</strong>
               </div>
               <div class="ticket-row" role="row">
                 <span role="cell">Maintenance service completed</span>
-                <strong role="cell">3</strong>
+                <strong role="cell">1</strong>
               </div>
               <div class="ticket-row" role="row">
                 <span role="cell">Repair service completed</span>
@@ -215,10 +215,6 @@
               <div class="ticket-row" role="row">
                 <span role="cell">Roof replacement completed</span>
                 <strong role="cell">30</strong>
-              </div>
-              <div class="ticket-row" role="row">
-                <span role="cell">Free online entry</span>
-                <strong role="cell">1</strong>
               </div>
             </div>
 
