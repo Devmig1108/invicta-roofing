@@ -1,10 +1,103 @@
+<?php
+$formDebug = defined('FORM_DEBUG') ? (bool) FORM_DEBUG : false;
+
+function loadSecureEnvForGiveawayPage(): void
+{
+    static $loaded = false;
+
+    if ($loaded) {
+        return;
+    }
+
+    $possiblePaths = [
+        __DIR__ . '/../config/secure_env.php',
+        __DIR__ . '/../../config/secure_env.php',
+        __DIR__ . '/config/secure_env.php',
+        isset($_SERVER['DOCUMENT_ROOT'])
+            ? rtrim($_SERVER['DOCUMENT_ROOT'], '/') . '/../config/secure_env.php'
+            : null,
+    ];
+
+    foreach ($possiblePaths as $path) {
+        if ($path && file_exists($path)) {
+            require_once $path;
+            $loaded = true;
+            return;
+        }
+    }
+}
+
+loadSecureEnvForGiveawayPage();
+
+function createSignedFormToken(): string
+{
+    if (!defined('FORM_TOKEN_SECRET') || FORM_TOKEN_SECRET === '') {
+        return '';
+    }
+
+    $payload = [
+        'ts' => time(),
+        'nonce' => bin2hex(random_bytes(16)),
+    ];
+
+    $payloadEncoded = base64_encode(json_encode($payload, JSON_UNESCAPED_SLASHES));
+    $signature = hash_hmac('sha256', $payloadEncoded, FORM_TOKEN_SECRET);
+
+    return $payloadEncoded . '.' . $signature;
+}
+
+function formStatusMessage(): array
+{
+    $status = $_GET['status'] ?? '';
+    $debugReason = $_GET['debug_reason'] ?? '';
+
+    if ($status === 'success') {
+        return [
+            'type' => 'success',
+            'message' => 'Thank you. Your inspection request was received. Invicta Roofing will follow up soon.',
+        ];
+    }
+
+    if ($status === 'mail_error') {
+        return [
+            'type' => 'error',
+            'message' => 'Your request could not be sent right now. Please call Invicta Roofing at 915-630-1349.',
+        ];
+    }
+
+    if ($status === 'error') {
+        $message = match ($debugReason) {
+            'missing_required_fields' => 'Please complete all required fields before submitting.',
+            'invalid_phone' => 'Please enter a valid phone number.',
+            'invalid_email' => 'Please enter a valid email address.',
+            'required_confirmations_missing' => 'Please confirm homeowner status, age, and agreement to the Official Rules.',
+            'invalid_form_token' => 'This form session expired. Please refresh the page and try again.',
+            'turnstile_failed' => 'Verification failed. Please try again.',
+            'rate_limited' => 'Too many requests were submitted. Please wait a few minutes and try again.',
+            default => 'Please check the form and try again.',
+        };
+
+        return [
+            'type' => 'error',
+            'message' => $message,
+        ];
+    }
+
+    return ['type' => '', 'message' => ''];
+}
+
+$formStatus = formStatusMessage();
+$formToken = createSignedFormToken();
+$turnstileEnabled = defined('TURNSTILE_ENABLED') && TURNSTILE_ENABLED === true;
+$turnstileSiteKey = ($turnstileEnabled && defined('TURNSTILE_SITE_KEY')) ? TURNSTILE_SITE_KEY : '';
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Making Quinceañeras Great Again | Invicta Roofing Giveaway Drawing</title>
-  <meta name="description" content="Invicta Roofing LLC is holding the Making Quinceañeras Great Again giveaway drawing. No purchase necessary. Open to El Paso, Texas residential homeowners 18+. Entry Period: July 10, 2026 through January 14, 2027. Entries follow the Official Rules ticket structure. Full official rules at invictaroofs.com." />
+  <meta name="description" content="Invicta Roofing LLC is holding the Making Quinceañeras Great Again giveaway drawing. No purchase necessary. Open to El Paso, Texas residential homeowners 18+. Entry Period: July 10, 2026 through January 10, 2027. Entries follow the Official Rules ticket structure. Full official rules at invictaroofs.com." />
   <link rel="canonical" href="https://invictaroofs.com/quinceanera-giveaway" />
 
   <meta property="og:title" content="Making Quinceañeras Great Again | Invicta Roofing" />
@@ -25,7 +118,7 @@
     "@type": "WebPage",
     "name": "Making Quinceañeras Great Again Giveaway Drawing",
     "url": "https://invictaroofs.com/quinceanera-giveaway",
-    "description": "Invicta Roofing LLC is holding the Making Quinceañeras Great Again giveaway drawing. No purchase necessary. Open to Texas residential homeowners 18+. Entry Period: July 10, 2026 through January 14, 2027.",
+    "description": "Invicta Roofing LLC is holding the Making Quinceañeras Great Again giveaway drawing. No purchase necessary. Open to Texas residential homeowners 18+. Entry Period: July 10, 2026 through January 10, 2027.",
     "publisher": {
       "@type": "RoofingContractor",
       "name": "Invicta Roofing LLC",
@@ -42,11 +135,6 @@
     }
   }
   </script>
-  <style>
-    #ways-to-enter .entry-grid, #ways-to-enter .legal-cta-row {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  </style>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -68,7 +156,7 @@
         <a href="#preview">Preview</a>
         <a href="#prize">Prize</a>
         <a href="#rules">Rules</a>
-        <a href="https://docs.google.com/forms/d/e/1FAIpQLSe1UhorTMne0LGqV2NIvsTY2hkYziNc7RxLeXu8zHnqleuraQ/viewform" target="_blank" rel="noopener">Giveaway Form</a>
+        <a href="#inspection-form">Schedule Inspection</a>
         <a href="#faq">FAQ</a>
       </div>
 
@@ -97,11 +185,11 @@
 
           <div class="hero-legal">
             <strong>No purchase necessary.</strong>
-            <span>Open to El Paso, Texas residential homeowners 18+. Entry period: July 10, 2026 – January 14, 2027.</span>
+            <span>Open to El Paso, Texas residential homeowners 18+. Entry period: July 10, 2026 – January 10, 2027.</span>
           </div>
 
           <div class="hero-actions">
-            <a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSe1UhorTMne0LGqV2NIvsTY2hkYziNc7RxLeXu8zHnqleuraQ/viewform" target="_blank" rel="noopener">Open Giveaway Form</a>
+            <a class="btn btn-primary" href="#inspection-form">Schedule My Free Inspection</a>
             <a class="btn btn-secondary" href="docs/official-rules.pdf" target="_blank" rel="noopener">Official Rules</a>
           </div>
         </div>
@@ -126,7 +214,7 @@
         </div>
         <div>
           <strong>Free</strong>
-          <span>No purchase necessary</span>
+          <span>Mail-in entry available</span>
         </div>
         <div>
           <strong>Live</strong>
@@ -134,7 +222,8 @@
         </div>
       </div>
       <div class="container strip-action-row reveal">
-        <a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSe1UhorTMne0LGqV2NIvsTY2hkYziNc7RxLeXu8zHnqleuraQ/viewform" target="_blank" rel="noopener">Open Giveaway Form</a>
+        <a class="btn btn-primary" href="#inspection-form">Schedule My Free Inspection</a>
+        <a class="btn btn-secondary" href="#mail-entry">Free Mail-In Entry Details</a>
       </div>
     </section>
 
@@ -148,7 +237,7 @@
           <p>This giveaway drawing is about more than a venue package. It is about giving one El Paso, Texas family the chance to celebrate a milestone surrounded by the people they love.</p>
           <p>Follow Invicta Roofing for campaign updates, drawing reminders, and official announcements as the Entry Period moves forward.</p>
           <div class="mini-cta-row">
-            <a class="btn btn-dark" href="https://docs.google.com/forms/d/e/1FAIpQLSe1UhorTMne0LGqV2NIvsTY2hkYziNc7RxLeXu8zHnqleuraQ/viewform" target="_blank" rel="noopener">Open Giveaway Form</a>
+            <a class="btn btn-dark" href="#inspection-form">Schedule My Free Inspection</a>
             <a class="btn btn-outline-dark" href="https://www.instagram.com/invictaroofing915/" target="_blank" rel="noopener">Follow on Instagram</a>
           </div>
         </div>
@@ -178,7 +267,7 @@
         <div class="section-heading centered reveal">
           <p class="eyebrow">Ways to enter</p>
           <h2>Entries follow the official ticket structure.</h2>
-          <p>No purchase necessary. Take any of the actions below — free inspection, insurance claim, maintenance, repair, coating, or replacement — to earn entries. Entries vary by service type; see Official Rules for the full entry structure.</p>
+          <p>No purchase necessary. Enter free by mail, or take any of the actions below — free inspection, insurance claim, maintenance, repair, coating, or replacement — to earn entries. Entries vary by service type; see Official Rules for the full entry structure.</p>
         </div>
 
         <div class="entry-grid">
@@ -220,15 +309,32 @@
 
             <p class="note">Entries are cumulative for qualifying transactions during the Entry Period. Sponsor maintains a log of entries issued by method and ticket count.</p>
 
-            <p class="entry-disclaimer">No purchase necessary.</p>
+            <p class="entry-disclaimer">No purchase necessary. Enter free by mail or schedule a free roof inspection below.</p>
             <div class="cta-row">
-              <a class="btn btn-dark" href="https://docs.google.com/forms/d/e/1FAIpQLSe1UhorTMne0LGqV2NIvsTY2hkYziNc7RxLeXu8zHnqleuraQ/viewform" target="_blank" rel="noopener">Open Giveaway Form</a>
+              <a class="btn btn-dark" href="#inspection-form">Schedule My Free Inspection</a>
+              <a class="btn btn-outline-dark" href="#mail-entry">Free Mail-In Entry Details</a>
             </div>
           </article>
 
+          <article class="entry-card featured reveal" id="mail-entry">
+            <div class="entry-label">Alternate Method of Entry</div>
+            <h3>Enter by free mail-in postcard.</h3>
+            <p>Any eligible El Paso, Texas residential homeowner may enter without any paid service, inspection, or transaction by mailing a postcard with full name, mailing address, phone number, and email address to:</p>
+            <address>
+              Invicta Roofing – Making Quinceañeras Great Again<br />
+              509 Giles Rd<br />
+              El Paso, TX 79915
+            </address>
+            <p class="note">Each qualifying postcard received during the Entry Period earns one entry, equal in value to the lowest-tier qualifying action entry. It must be postmarked within the Entry Period and received no later than December 15, 2026.</p>
+          </article>
         </div>
 
         <div class="legal-cta-row reveal" aria-label="Giveaway action links">
+          <a class="legal-cta" href="#mail-entry">
+            <span>Free mail-in option</span>
+            <strong>Enter by postcard</strong>
+            <small>No purchase, inspection, service, or transaction is required for the mail-in method.</small>
+          </a>
           <a class="legal-cta" href="docs/official-rules.pdf" target="_blank" rel="noopener">
             <span>Before entering</span>
             <strong>Read the full official rules</strong>
@@ -238,6 +344,122 @@
 
       </div>
     </section>
+
+    <section class="section inspection-form-section" id="inspection-form">
+      <div class="container form-section-grid">
+        <div class="form-section-copy reveal">
+          <p class="eyebrow">Free inspection request</p>
+          <h2>Schedule your free roof inspection.</h2>
+          <p>No purchase necessary. This form helps Invicta Roofing contact you about a free roof inspection and possible entry options under the Official Rules.</p>
+          <div class="form-copy-cards">
+            <div>
+              <strong>Free roof check</strong>
+              <span>Request a pressure-free inspection for your El Paso, Texas residential property.</span>
+            </div>
+            <div>
+              <strong>Homeowner eligibility</strong>
+              <span>Entrants certify they are El Paso, Texas residential homeowners and may be asked for reasonable proof before prize fulfillment.</span>
+            </div>
+            <div>
+              <strong>Read before entering</strong>
+              <span>No purchase, inspection, payment, claim, or paid service is necessary to enter or win.</span>
+            </div>
+          </div>
+        </div>
+
+        <form class="inspection-form reveal" action="./process-giveaway-form.php" method="post">
+          <input type="hidden" name="form_token" value="<?= htmlspecialchars($formToken, ENT_QUOTES, 'UTF-8') ?>" />
+          <input type="hidden" name="form_type" value="quinceanera_free_inspection" />
+          <input type="hidden" name="serviceRequested" value="Free Inspection" />
+
+          <div class="website-verification-wrap" aria-hidden="true">
+            <label>
+              Leave this field blank
+              <input type="text" name="website_verification_code" tabindex="-1" autocomplete="off" />
+            </label>
+          </div>
+          <div class="form-header">
+            <span>Inspection form</span>
+            <h3>Request a free inspection</h3>
+            <p>Complete the fields below and Invicta will follow up to schedule your roof check.</p>
+          </div>
+
+          <?php if (!empty($formStatus['message'])): ?>
+            <div class="form-status form-status-<?= htmlspecialchars($formStatus['type'], ENT_QUOTES, 'UTF-8') ?>">
+              <?= htmlspecialchars($formStatus['message'], ENT_QUOTES, 'UTF-8') ?>
+            </div>
+          <?php endif; ?>
+
+          <div class="form-grid-two">
+            <label>
+              Full Name
+              <input type="text" name="fullName" autocomplete="name" required />
+            </label>
+            <label>
+              Phone Number
+              <input type="tel" name="phone" autocomplete="tel" required />
+            </label>
+          </div>
+
+          <label>
+            Property Address
+            <input type="text" name="propertyAddress" autocomplete="street-address" placeholder="Street address, city, TX" required />
+          </label>
+
+          <div class="form-grid-two">
+            <label>
+              Email Address
+              <input type="email" name="email" autocomplete="email" required />
+            </label>
+            <label>
+              Preferred Date/Time
+              <input type="text" name="preferredDateTime" placeholder="Preferred date/time or type: call me to schedule" required />
+            </label>
+          </div>
+
+          <label>
+            How did you hear about us?
+            <select name="heardAbout" required>
+              <option value="">Select one</option>
+              <option>Social Media</option>
+              <option>Billboard</option>
+              <option>Referral</option>
+              <option>Google</option>
+              <option>Other</option>
+            </select>
+          </label>
+
+          <div class="checkbox-group" aria-label="Required confirmations">
+            <label class="check-row">
+              <input type="checkbox" name="homeownerConfirm" required />
+              <span>I am the homeowner of this property.</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" name="ageConfirm" required />
+              <span>I am 18 or older.</span>
+            </label>
+            <label class="check-row">
+              <input type="checkbox" name="rulesConfirm" required />
+              <span>I have read and agree to the <a href="docs/official-rules.pdf" target="_blank" rel="noopener">Official Rules</a>.</span>
+            </label>
+            <label class="check-row optional-text-opt-in">
+              <input type="checkbox" name="textReminders" />
+              <span>Text me appointment reminders. This checkbox is optional and is not required to submit this request.</span>
+            </label>
+          </div>
+
+          <?php if (!empty($turnstileSiteKey)): ?>
+            <div class="turnstile-wrap">
+              <div class="cf-turnstile" data-action="giveaway" data-sitekey="<?= htmlspecialchars($turnstileSiteKey, ENT_QUOTES, 'UTF-8') ?>"></div>
+            </div>
+          <?php endif; ?>
+
+          <button class="btn btn-dark btn-full" type="submit">Submit Inspection Request</button>
+          <p class="form-disclaimer">No purchase necessary. Enter free by mail, or take any listed qualifying action to earn entries. Entries vary by service type; see Official Rules for the full entry structure.</p>
+        </form>
+      </div>
+    </section>
+
 
     <section class="section prize section-dark" id="prize">
       <div class="container prize-grid">
@@ -296,8 +518,8 @@
             <p>Entries are cumulative for qualifying transactions. Free roof inspections, assisted insurance claims, maintenance, repairs, roof coatings, and roof replacements earn the ticket counts shown in the Official Rules.</p>
           </div>
           <div class="rule-item">
-            <strong>Entry deadline</strong>
-            <p>The entry period ends January 14, 2027.</p>
+            <strong>Mail-in deadline</strong>
+            <p>Free mail-in postcard entries must be postmarked within the Entry Period and received no later than December 15, 2026.</p>
           </div>
           <div class="rule-item">
             <strong>Notification</strong>
@@ -325,9 +547,9 @@
             <p>Eligible entries may begin during the official Entry Period.</p>
           </article>
           <article class="timeline-card reveal">
-            <span>January 14, 2027</span>
+            <span>January 10, 2027</span>
             <h3>Entry Period ends</h3>
-            <p>Entries received outside the Entry Period will not be counted.</p>
+            <p>Entries received outside the Entry Period will not be counted. Mail-in postcards must be received no later than December 15, 2026.</p>
           </article>
           <article class="timeline-card reveal">
             <span>January 15, 2027</span>
@@ -341,7 +563,7 @@
           </article>
         </div>
         <div class="section-cta-row reveal">
-          <a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSe1UhorTMne0LGqV2NIvsTY2hkYziNc7RxLeXu8zHnqleuraQ/viewform" target="_blank" rel="noopener">Open Giveaway Form</a>
+          <a class="btn btn-primary" href="#inspection-form">Schedule My Free Inspection</a>
         </div>
       </div>
     </section>
@@ -357,11 +579,15 @@
         <div class="faq-list reveal">
           <details open>
             <summary>Is a purchase required to enter?</summary>
-            <p>No. No purchase, inspection, payment, service, claim, or transaction is necessary to enter or win. Qualifying actions earn entries according to the official ticket structure.</p>
+            <p>No. No purchase, inspection, payment, service, claim, or transaction is necessary to enter or win. Qualifying actions earn entries according to the official ticket structure, and the free mail-in postcard method is also available.</p>
           </details>
           <details>
             <summary>Can qualifying actions earn multiple entries?</summary>
             <p>Yes. Under the updated Official Rules, entries are cumulative for qualifying transactions during the Entry Period. Entries are issued once the qualifying action is completed; scheduling alone does not earn an entry unless otherwise stated.</p>
+          </details>
+          <details>
+            <summary>Can I enter without doing business with Invicta?</summary>
+            <p>Yes. Eligible El Paso, Texas residential homeowners may enter without any paid service, inspection, or transaction by using the free mail-in postcard method described above and in the Official Rules. Each qualifying postcard earns one entry, equal in value to the lowest-tier qualifying action entry, and must be received no later than December 15, 2026.</p>
           </details>
           <details>
             <summary>Where will the drawing happen?</summary>
@@ -373,7 +599,7 @@
           </details>
         </div>
         <div class="faq-cta-row reveal">
-          <a class="btn btn-dark" href="https://docs.google.com/forms/d/e/1FAIpQLSe1UhorTMne0LGqV2NIvsTY2hkYziNc7RxLeXu8zHnqleuraQ/viewform" target="_blank" rel="noopener">Open Giveaway Form</a>
+          <a class="btn btn-dark" href="#inspection-form">Schedule My Free Inspection</a>
         </div>
       </div>
     </section>
@@ -383,10 +609,10 @@
         <div>
           <p class="eyebrow">A free quinceañera package could be yours</p>
           <h2>Enter during the official Entry Period.</h2>
-          <p>No purchase necessary. Open to El Paso, Texas residential homeowners 18+. Entries follow the official ticket structure. Odds of winning depend on total entries received.</p>
+          <p>No purchase necessary. Open to El Paso, Texas residential homeowners 18+. Entries follow the official ticket structure, and a free mail-in postcard entry method is available. Odds of winning depend on total entries received.</p>
         </div>
         <div class="final-actions">
-          <a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSe1UhorTMne0LGqV2NIvsTY2hkYziNc7RxLeXu8zHnqleuraQ/viewform" target="_blank" rel="noopener">Open Giveaway Form</a>
+          <a class="btn btn-primary" href="#inspection-form">Schedule My Free Inspection</a>
           <a class="btn btn-secondary dark" href="docs/official-rules.pdf" target="_blank" rel="noopener">View Official Rules</a>
         </div>
       </div>
@@ -408,7 +634,7 @@
         <a href="#preview">Preview</a>
         <a href="#prize">Prize</a>
         <a href="#rules">Rules</a>
-        <a href="https://docs.google.com/forms/d/e/1FAIpQLSe1UhorTMne0LGqV2NIvsTY2hkYziNc7RxLeXu8zHnqleuraQ/viewform" target="_blank" rel="noopener">Giveaway Form</a>
+        <a href="#inspection-form">Schedule Inspection</a>
         <a href="#faq">FAQ</a>
       </div>
 
@@ -423,7 +649,7 @@
 
       <div>
         <h2>Required Disclosure</h2>
-        <p>No purchase, inspection, payment, claim, or paid service is necessary to enter or win. Open to El Paso, Texas residential homeowners 18+. Entries close January 14, 2027. Full official rules at invictaroofs.com.</p>
+        <p>No purchase, inspection, payment, claim, or paid service is necessary to enter or win. Open to El Paso, Texas residential homeowners 18+. Free mail-in entries must be received by December 15, 2026. Full official rules at invictaroofs.com.</p>
       </div>
     </div>
 
@@ -433,8 +659,9 @@
     </div>
   </footer>
 
-  <a class="sticky-mobile-cta" href="https://docs.google.com/forms/d/e/1FAIpQLSe1UhorTMne0LGqV2NIvsTY2hkYziNc7RxLeXu8zHnqleuraQ/viewform" target="_blank" rel="noopener">Open Giveaway Form</a>
+  <a class="sticky-mobile-cta" href="#inspection-form">Schedule Free Inspection</a>
 
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 
   <script>
     const observer = new IntersectionObserver((entries) => {
